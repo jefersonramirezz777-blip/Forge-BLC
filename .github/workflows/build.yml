@@ -1,0 +1,32 @@
+name: Build Badlion Remake
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract source
+        run: |
+          mkdir project
+          unzip BadlionClientRemake-source-ready.zip -d project
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Build mod
+        run: |
+          curl -L https://services.gradle.org/distributions/gradle-2.14.1-bin.zip -o gradle.zip
+          unzip -q gradle.zip
+          cd project
+          ../gradle-2.14.1/bin/gradle clean build --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BadlionRemake
+          path: project/build/libs/*.jar
